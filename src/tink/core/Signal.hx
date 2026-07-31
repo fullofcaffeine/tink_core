@@ -148,16 +148,20 @@ abstract Signal<T>(SignalObject<T>) from SignalObject<T> {
       return remove.bind(fire);
     });
 
+  // Keep the singleton on the API that returns it. Haxe permits a subclass to
+  // hide a same-named static field with an unrelated type, but that is not a
+  // polymorphic override and strict TypeScript rejects the subclass's static
+  // side. A distinct owner and name express the two contracts honestly.
+  static final DEAD:Signal<Dynamic> = new Disposed();
+
   static public function dead<X>():Signal<X>
-    return cast Disposed.SIGNAL;
+    return cast DEAD;
 }
 
 private class Disposed implements SignalObject<Dynamic> extends AlreadyDisposed {
 
-  // AlreadyDisposed owns an INST singleton with the broader OwnedDisposable
-  // contract. Use a distinct field for this private Signal singleton so the
-  // subclass does not replace that inherited static with an incompatible type.
-  static public var SIGNAL(default, null):Signal<Dynamic> = new Disposed();
+  public function new()
+    super();
 
   public inline function listen(cb:Callback<Dynamic>):CallbackLink
     return null;
