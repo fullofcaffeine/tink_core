@@ -27,6 +27,19 @@ class Signals extends Base {
     return asserts.done();
   }
 
+  public function testDead() {
+    var first:Signal<String> = Signal.dead();
+    var second:Signal<String> = Signal.dead();
+    var called = false;
+    var link = first.handle(function (_) called = true);
+
+    asserts.assert(first.disposed);
+    asserts.assert(first == second);
+    asserts.assert(!called);
+    asserts.assert(link == null);
+    return asserts.done();
+  }
+
   public function testSuspendable() {
 
     var active = false,

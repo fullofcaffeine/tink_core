@@ -149,12 +149,15 @@ abstract Signal<T>(SignalObject<T>) from SignalObject<T> {
     });
 
   static public function dead<X>():Signal<X>
-    return cast Disposed.INST;
+    return cast Disposed.SIGNAL;
 }
 
 private class Disposed implements SignalObject<Dynamic> extends AlreadyDisposed {
 
-  static public var INST(default, null):Signal<Dynamic> = new Disposed();
+  // AlreadyDisposed owns an INST singleton with the broader OwnedDisposable
+  // contract. Use a distinct field for this private Signal singleton so the
+  // subclass does not replace that inherited static with an incompatible type.
+  static public var SIGNAL(default, null):Signal<Dynamic> = new Disposed();
 
   public inline function listen(cb:Callback<Dynamic>):CallbackLink
     return null;
